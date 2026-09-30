@@ -1,0 +1,100 @@
+/* Greek Verb Trainer — стили карточек. Тёмная тема: .nightMode / .night_mode (AnkiDroid, desktop). */
+:root {
+  --bg: #fdfcf8; --fg: #1d1d1f; --muted: #6b6b70; --line: #e4e1d8; --card: #ffffff;
+  --accent: #2f5fb3; --ok: #1f8a4c; --ok-bg: #e5f5ea; --bad: #c0392b; --bad-bg: #fbe9e7;
+  --warn: #a86a00; --warn-bg: #fff4dc; --hl: #fff2b3;
+  --aug: #c0392b; --stem: #2f5fb3; --end: #1f8a4c; --pre: #6b6b70;
+}
+.nightMode, .night_mode, .nightMode .card, .night_mode .card {
+  --bg: #1c1c1e; --fg: #ececf0; --muted: #9a9aa2; --line: #3a3a3f; --card: #26262a;
+  --accent: #7aa7ff; --ok: #5fd08c; --ok-bg: #1f3a2a; --bad: #ff7b6b; --bad-bg: #3d2320;
+  --warn: #ffc25a; --warn-bg: #3a2f17; --hl: #4a4220;
+  --aug: #ff7b6b; --stem: #7aa7ff; --end: #5fd08c; --pre: #9a9aa2;
+}
+.card { background: var(--bg); color: var(--fg); }
+.gvt {
+  font-family: "Noto Sans", "Roboto", "Segoe UI", system-ui, sans-serif;
+  font-size: 18px; line-height: 1.45; max-width: 560px; margin: 0 auto; padding: 12px 14px 32px;
+  text-align: left; color: var(--fg);
+}
+.gvt button { font: inherit; }
+.gvt-head { text-align: center; margin: 4px 0 12px; }
+.gvt-lemma { font-size: 34px; font-weight: 700; letter-spacing: .01em; }
+.gvt-q { font-size: 19px; color: var(--accent); margin-top: 2px; }
+.gvt-sub, .aux { color: var(--muted); font-weight: 400; }
+.gvt-hint { text-align: center; color: var(--muted); font-size: 15px; margin-bottom: 14px; }
+.gvt-hint summary { cursor: pointer; list-style: none; display: inline-block; padding: 2px 10px;
+  border: 1px dashed var(--line); border-radius: 12px; }
+.gvt-hint summary::-webkit-details-marker { display: none; }
+
+.gvt-options { display: grid; gap: 10px; margin: 8px 0 4px; }
+.gvt-opt {
+  display: block; width: 100%; min-height: 54px; padding: 12px 14px; font-size: 22px;
+  border: 1.5px solid var(--line); border-radius: 12px; background: var(--card); color: var(--fg);
+  text-align: center; cursor: pointer; -webkit-tap-highlight-color: transparent;
+}
+.gvt-opt:active, .gvt-opt.chosen { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
+.gvt-options.done .gvt-opt { min-height: 0; font-size: 18px; padding: 8px 12px; cursor: default; }
+.gvt-opt.right { border-color: var(--ok); background: var(--ok-bg); }
+.gvt-opt.chosen-wrong { border-color: var(--bad); background: var(--bad-bg); text-decoration: line-through; }
+.gvt-opt .cat { font-size: 12px; color: var(--muted); margin-left: 6px; text-decoration: none; display: inline-block; }
+
+.gvt-type { display: grid; gap: 10px; }
+.gvt-inrow { display: flex; align-items: center; gap: 8px; }
+.gvt-input {
+  flex: 1; min-width: 0; font-size: 22px; padding: 10px 12px; border-radius: 10px;
+  border: 1.5px solid var(--line); background: var(--card); color: var(--fg);
+}
+.gvt-input:focus { outline: none; border-color: var(--accent); }
+.gvt-go { padding: 10px; border-radius: 10px; border: 0; background: var(--accent); color: #fff; font-size: 18px; }
+
+.gvt-answer { font-size: 32px; font-weight: 700; text-align: center; margin: 6px 0 10px; }
+.bd-aug { color: var(--aug); } .bd-stem { color: var(--stem); } .bd-end { color: var(--end); }
+.bd-pre { color: var(--pre); } .bd-dot { color: var(--muted); font-weight: 400; margin: 0 1px; }
+.gvt-result { margin: 6px 0 12px; }
+.gvt-status { font-weight: 600; margin-bottom: 6px; text-align: center; }
+.gvt-status.ok { color: var(--ok); } .gvt-status.wrong { color: var(--bad); }
+.gvt-status.stress { color: var(--warn); } .gvt-status.none { color: var(--muted); font-weight: 400; }
+.gvt-typed { padding: 6px 10px; border-radius: 8px; margin: 4px 0; font-size: 19px; }
+.gvt-typed.ok { background: var(--ok-bg); } .gvt-typed.stress { background: var(--warn-bg); }
+.gvt-typed.wrong, .gvt-typed.empty { background: var(--bad-bg); }
+.gvt-diff del { color: var(--bad); text-decoration: line-through; }
+.gvt-diff ins { color: var(--ok); text-decoration: underline; font-weight: 700; }
+.stress { background: var(--hl); border-radius: 3px; padding: 0 1px; }
+
+.gvt-cap { font-size: 14px; color: var(--muted); margin: 12px 0 2px; letter-spacing: .02em; }
+.gvt-table { border-collapse: collapse; width: 100%; font-size: 18px; }
+.gvt-table td { padding: 4px 8px; border-bottom: 1px solid var(--line); }
+.gvt-table td.pron { color: var(--muted); width: 32%; }
+.gvt-table tr.target td { background: var(--hl); font-weight: 600; }
+.gvt-tr { margin: 12px 0; font-style: italic; color: var(--muted); text-align: center; }
+
+.gvt details.gvt-why, .gvt details.gvt-par, .gvt details.gvt-review {
+  border: 1px solid var(--line); border-radius: 10px; margin: 10px 0; padding: 6px 10px; background: var(--card);
+}
+.gvt details > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+.gvt-note { font-size: 15px; background: var(--warn-bg); padding: 6px 8px; border-radius: 6px; margin: 6px 0; }
+.gvt-rule { border-top: 1px solid var(--line); padding: 8px 0 4px; font-size: 15px; }
+.gvt-rule .gvt-rule { margin-left: 8px; padding-left: 8px; border-left: 3px solid var(--line); border-top: 0; }
+.gvt-rule-title { font-weight: 700; color: var(--accent); margin-bottom: 4px; }
+.gvt-rule-body table { border-collapse: collapse; margin: 6px 0; font-size: 15px; }
+.gvt-rule-body th, .gvt-rule-body td { border: 1px solid var(--line); padding: 2px 6px; }
+.gvt-rule-body p, .gvt-rule-body ul { margin: 4px 0; }
+.gvt-rule-body ul { padding-left: 20px; }
+.gvt-see { font-size: 13px; color: var(--muted); margin-top: 4px; }
+.gvt-link, .gvt-tab {
+  border: 1px solid var(--line); background: transparent; color: var(--accent); border-radius: 14px;
+  padding: 2px 10px; margin: 2px 4px 2px 0; font-size: 13px; cursor: pointer;
+}
+.gvt-link.on, .gvt-tab.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+.gvt-tabs { display: flex; flex-wrap: wrap; margin: 6px 0; }
+.gvt-review { font-size: 13px; color: var(--muted); }
+.gvt-err { color: var(--bad); font-size: 13px; }
+.gvt-ru { font-size: 14px; color: var(--muted); margin-top: 1px; }
+.gvt-pron { font-size: 26px; font-weight: 700; margin-top: 8px; color: var(--fg); }
+.gvt-ex { margin: 12px 0; }
+.gvt-ex-item { border-left: 3px solid var(--accent); padding: 4px 10px; margin: 8px 0; }
+.gvt-ex-el { font-size: 18px; }
+.gvt-ex-el mark { background: var(--hl); color: inherit; border-radius: 3px; padding: 0 2px; font-weight: 600; }
+.gvt-ex-tr { font-size: 15px; color: var(--muted); font-style: italic; }
+.gvt-ex-src { font-size: 11px; color: var(--muted); margin-top: 2px; }
