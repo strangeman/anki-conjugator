@@ -70,12 +70,50 @@ class _Pool:
         self.bad = {correct, *accept}
         self.items: list[Distractor] = []
 
-    def add(self, form: str | None, cat: str) -> None:
+    def add(self, form: str | None, cat: str, of: str | None = None) -> None:
         if not form or not all(_is_word(w) for w in form.replace(" - ", " ").split()):
             return
         if form in self.bad or any(d.form == form for d in self.items):
             return
-        self.items.append(Distractor(form, cat))  # type: ignore[arg-type]
+        self.items.append(Distractor(form, cat, of))  # type: ignore[arg-type]
+
+
+MAX_STRESS_FROM_END = 2  # закон трёх слогов: ударение дальше 3-го с конца выглядит заведомо невозможным
+MAX_TWINNED = 3  # у скольких дистракторов делать ударного двойника (режим 2×2 берёт одного)
+
+
+def _stress_twins(form: str) -> list[str]:
+    """Правдоподобные варианты формы с ударением на другом слоге (ближайшие — первыми).
+
+    В повелительном «sg - pl» меняется ударение только в ед. ч. и не на последний слог.
+    """
+    if " - " in form:
+        sg, pl = form.split(" - ", 1)
+        return [f"{t} - {pl}" for t in _stress_twins(sg) if stress_index(t) != 0]
+    if " " in form:
+        return []
+    cur = stress_index(form)
+    out = [s for s in all_stress_variants(form) if (stress_index(s) or 0) <= MAX_STRESS_FROM_END]
+    if cur is not None:
+        out.sort(key=lambda s: abs((stress_index(s) or 0) - cur))
+    return out
+
+
+def _add_stress(pool: _Pool, correct: str) -> None:
+    """Ударные двойники верной формы (все) и нескольких содержательных дистракторов (по одному).
+
+    Карточка показывает ударного двойника верной формы только вместе с парой «дистрактор + его двойник»,
+    иначе верный ответ вычисляется как «один из двух почти одинаковых вариантов» (см. pickDistractors в _gvt.js).
+    """
+    for s in _stress_twins(correct):
+        pool.add(s, "stress", correct)
+    plain = sorted((d for d in pool.items if d.category != "stress"), key=lambda d: d.category == "person")
+    for d in plain[:MAX_TWINNED]:
+        for s in _stress_twins(d.form):
+            n = len(pool.items)
+            pool.add(s, "stress", d.form)
+            if len(pool.items) > n:
+                break
 
 
 def principal_distractors(v: Verb) -> dict[str, list[Distractor]]:
@@ -84,11 +122,9 @@ def principal_distractors(v: Verb) -> dict[str, list[Distractor]]:
     res: dict[str, list[Distractor]] = {}
 
     def fill(slot: str, pool: _Pool, correct: str) -> None:
-        for s in all_stress_variants(correct.split(" ")[0]):
-            if " - " not in correct:
-                pool.add(s, "stress")
         if len(pool.items) < 3:
             log.info("мало дистракторов для %s %s: %d", v.lemma, slot, len(pool.items))
+        _add_stress(pool, correct)
         res[slot] = pool.items
 
     nf = neighbour_futures(v)
@@ -152,9 +188,6 @@ def principal_distractors(v: Verb) -> dict[str, list[Distractor]]:
                 pool.add(f"{sg} - {place_stress(strip_tonos(pl[:-2]) + 'ετε', 2)}", "stem")
             elif pl.endswith("ετε") and v.voice == "active":
                 pool.add(f"{sg} - {place_stress(strip_tonos(pl[:-3]) + 'τε', 1)}", "stem")
-            for s in all_stress_variants(sg):
-                if stress_index(s) != 0:
-                    pool.add(f"{s} - {pl}", "stress")
             for c in nf:
                 cs = strip_tonos(c[:-1])
                 if v.voice == "active":
@@ -206,8 +239,7 @@ def person_distractors(v: Verb, tense: str, person: str) -> list[Distractor]:
     if tense in ("aor", "imperf"):
         for a in _augment_variants(correct, v.lemma):
             pool.add(a, "augment")
-    for s in all_stress_variants(correct):
-        pool.add(s, "stress")
+    _add_stress(pool, correct)
     return pool.items
 
 

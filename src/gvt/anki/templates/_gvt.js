@@ -103,11 +103,23 @@
     return a;
   }
 
-  /* 3 дистрактора, по возможности из разных категорий. d = [[form, category], ...] */
-  function pickDistractors(d, n) {
+  /* 3 дистрактора. d = [[form, category, of?], ...]; у stress `of` — форма, двойником которой он является.
+     Ударный двойник верного ответа один не показывается: иначе верный — «один из двух почти одинаковых».
+     Поэтому либо (≈1/3 или если содержательных мало) режим 2×2: двойник верного + дистрактор X + двойник X,
+     либо только содержательные дистракторы из разных категорий. */
+  function pickDistractors(d, n, correct) {
     n = n || 3;
+    var plain = d.filter(function (x) { return x[1] !== 'stress'; });
+    var stress = d.filter(function (x) { return x[1] === 'stress'; });
+    var twinsOf = function (f) { return stress.filter(function (x) { return x[2] === f; }); };
+    var pairs = plain.filter(function (x) { return twinsOf(x[0]).length; });
+    var ownTwins = correct ? twinsOf(correct) : [];
+    if (n === 3 && ownTwins.length && pairs.length && (plain.length < n || rnd(3) === 0)) {
+      var x = pairs[rnd(pairs.length)], tx = twinsOf(x[0]);
+      return [ownTwins[rnd(ownTwins.length)], x, tx[rnd(tx.length)]];
+    }
     var byCat = {};
-    d.forEach(function (x) { (byCat[x[1]] = byCat[x[1]] || []).push(x); });
+    plain.forEach(function (x) { (byCat[x[1]] = byCat[x[1]] || []).push(x); });
     var cats = shuffle(Object.keys(byCat));
     var picked = [], used = {};
     cats.forEach(function (c) {
@@ -116,7 +128,7 @@
         picked.push(x); used[x[0]] = true;
       }
     });
-    shuffle(d).forEach(function (x) {
+    shuffle(plain).concat(shuffle(stress)).forEach(function (x) {
       if (picked.length < n && !used[x[0]]) { picked.push(x); used[x[0]] = true; }
     });
     return picked;
@@ -347,7 +359,7 @@
   function frontMcq(root, data, slot) {
     var correct = principalAnswer(data, slot);
     var dist = (data.DistractorsJSON || {})['principal.' + slot] || [];
-    var picked = pickDistractors(dist, 3);
+    var picked = pickDistractors(dist, 3, correct);
     var options = shuffle([[correct, 'correct']].concat(picked));
     var st = store();
     st.clear();
@@ -559,7 +571,7 @@
     var person = persons[rnd(persons.length)];
     var correct = data['P' + person];
     var dist = (data.DistractorsJSON || {})[person] || [];
-    var options = shuffle([[correct, 'correct']].concat(pickDistractors(dist, 3)));
+    var options = shuffle([[correct, 'correct']].concat(pickDistractors(dist, 3, correct)));
     var st = store();
     st.clear();
     var state = { key: [data.Lemma, tense, 'person'].join('|'), person: person, options: options, choice: null };

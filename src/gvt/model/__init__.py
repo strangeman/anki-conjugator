@@ -69,9 +69,10 @@ class TextbookEntry:
 class Distractor:
     form: str
     category: DistractorCategory
+    of: str | None = None  # для stress: форма (верная или дистрактор), ударным двойником которой является
 
     def to_json(self) -> list[str]:
-        return [self.form, self.category]
+        return [self.form, self.category] + ([self.of] if self.of else [])
 
 
 @dataclass

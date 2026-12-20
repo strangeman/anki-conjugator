@@ -97,3 +97,23 @@ def test_person_card(person_page):
     assert pg.query_selector(".gvt-table tr.target")
     assert "Том" in pg.inner_text(".gvt-ex")
     assert not pg.errors
+
+
+def test_stress_twin_never_alone(page):
+    """Ударный двойник верного ответа не показывается без пары «дистрактор + его двойник»."""
+    page.goto(page.base + "γράφω_mcq_1_front.html")
+    page.wait_for_selector(".gvt-opt")
+    d = [["έγραφα", "tense"], ["γράψω", "tense"], ["έγραψε", "person"], ["γράψα", "augment"],
+         ["εγράψα", "stress", "έγραψα"], ["γραφά", "stress", "έγραφα"], ["γραψώ", "stress", "γράψω"]]
+    res = page.evaluate("d => { const r = []; for (let i = 0; i < 300; i++) r.push(GVT.pickDistractors(d, 3, 'έγραψα')); return r; }", d)
+    modes = set()
+    for picked in res:
+        assert len({x[0] for x in picked}) == 3
+        stress = [x for x in picked if x[1] == "stress"]
+        if stress:
+            own = [x for x in stress if x[2] == "έγραψα"]
+            other = [x for x in stress if x[2] != "έγραψα"]
+            assert len(own) == 1 and len(other) == 1
+            assert any(x[0] == other[0][2] for x in picked)
+        modes.add(bool(stress))
+    assert modes == {True, False}
