@@ -28,11 +28,11 @@ Pipeline (`gvt.verbs.build_all` → `gvt.anki.build.build_deck`):
 2. **Classify** (`classify.py`) — conjugation type (A/B1/B2/MP_*), stem cluster rule (ids match `theory/rules/*.md`), augment, irregularity.
 3. **Paradigm** (`paradigm.py`) — a rule-based generator from textbook principal forms is primary; dictionaries are trusted over the generator only for irregular verbs (and some vowel-stem endings) unless `paradigm_source: generator`. Derived tenses (future continuous/perfect, perfect, pluperfect) are built with auxiliaries.
 4. **Validate** (`validate.py`) — textbook vs dictionaries mismatches set `needs_review`; such verbs are excluded from the deck unless reviewed in overrides or `--include-unreviewed`.
-5. **Distractors** (`distractors.py`) — generated in Python with categories (person/tense/stem/augment/cluster/type), stored as JSON in the note; card JS picks 3 trying to diversify categories.
+5. **Distractors** (`distractors.py`) — generated in Python with categories (person/tense/stem/augment/cluster/type/stress), stored as JSON in the note; card JS (`pickDistractors`) picks 3 trying to diversify categories. `stress` twins carry `of` (the form they twin); the correct answer's twin is never shown alone — only in a 2×2 set with another distractor and its twin.
 6. **Examples** (`examples.py`) — Tatoeba sentences, optional (skipped with a warning if data missing).
 7. **Anki** (`anki/`) — `models.py` defines note types and deck IDs; `build.py` maps `Verb` → note fields (JSON fields are escaped for HTML embedding); `media.py` ships shared JS/CSS; `preview.py` renders templates to static HTML with a mini Anki template engine (used by tests).
 
-Deck levels: `1` principal forms MCQ, `2` principal forms typed input (not verified on AnkiDroid), `3` persons MCQ (one note per verb × tense, random person chosen at display time). MCQ and typed use **separate note types** each in its own subdeck, because genanki/import ignores template deck overrides.
+Deck levels: `1` principal forms MCQ, `2` principal forms typed input (not verified on AnkiDroid), `3` persons MCQ (one note per verb × tense, random person chosen at display time). Default `--levels 1,3`; level 2 only on request. Level 3b (persons typed) and 4/Rule (spec M4) are not implemented. MCQ and typed use **separate note types** each in its own subdeck, because genanki/import ignores template deck overrides.
 
 ### Card runtime
 

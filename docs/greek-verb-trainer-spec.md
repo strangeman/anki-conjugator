@@ -57,6 +57,8 @@ greek-verb-trainer/
 
 CLI (например, `typer`): `gvt ingest`, `gvt validate`, `gvt build [--limit N] [--levels 1,2,3]`.
 
+> **Реализовано:** `gvt build` по умолчанию собирает `--levels 1,3` (оба квиза); уровень 2 — только явно. Есть также `--lemmas`, `--include-unreviewed`, `--out`. `gvt ingest` скачивает ещё и Tatoeba (примеры).
+
 ---
 
 ## 3. Данные
@@ -128,13 +130,14 @@ class Verb:
     augment_hint: str | None         # текстовая подсказка про аугмент
     paradigm: dict[TenseKey, dict[Person, str]]
     distractors: dict[str, list[Distractor]]   # ключ слота → кандидаты
-    examples: list[str]              # опционально, пусто в прототипе
+    examples: list[str]              # опционально (реализовано: Tatoeba, поле Examples)
     needs_review: bool
 
 @dataclass
 class Distractor:
     form: str
     category: Literal["person","tense","stem","augment","cluster","type","stress"]
+    of: str | None = None            # для stress: форма, ударным двойником которой он является (см. §8)
 ```
 
 «Слот» — строка вида `aor.1p`, `principal.future`, `principal.infinitive`.
@@ -181,11 +184,12 @@ class Distractor:
 Фиксированные `model_id` (константы в коде, не менять между сборками).
 
 **`GVT Verb`** — одна заметка на глагол. Поля:
-`Lemma`, `Translation`, `Voice`, `ConjType`, `Irregular`, `StemRule`, `Future`, `Aorist`, `Imperfect`, `ImperativeSg`, `ImperativePl`, `Infinitive`, `AugmentHint`, `AcceptJSON`, `ParadigmJSON`, `DistractorsJSON`, `Examples`, `Tags`.
+`Lemma`, `Translation`, `Voice`, `ConjType`, `Irregular`, `StemRule`, `Future`, `Aorist`, `Imperfect`, `ImperativeSg`, `ImperativePl`, `Infinitive`, `AugmentHint`, `AcceptJSON`, `ParadigmJSON`, `DistractorsJSON`, `Examples`, `Tags`, `MetaJSON` (правила, разбивка, заметки ревью).
+Реализован как два note type: **`GVT Verb (MCQ)`** и **`GVT Verb (Type)`** (см. §6.3).
 
 **`GVT Paradigm`** — одна заметка на пару (глагол × время) для `pres`, `imperf`, `aor`, `fut_simple`. Поля:
-`Lemma`, `Translation`, `Tense`, `P1s`…`P3p`, `ConjType`, `StemRule`, `AcceptJSON`, `DistractorsJSON`, `ParadigmJSON` (полная, для таблицы на обороте).
-≈ 300 × 4 = 1200 заметок.
+`Lemma`, `Translation`, `Tense`, `P1s`…`P3p`, `ConjType`, `StemRule`, `AcceptJSON`, `DistractorsJSON`, `ParadigmJSON` (полная, для таблицы на обороте), `MetaJSON`, `Examples`.
+≈ 300 × 4 = 1200 заметок. Реализован как **`GVT Paradigm (MCQ)`** (уровень 3); для 3b понадобится отдельный note type `GVT Paradigm (Type)`.
 
 **`GVT Rule`** — одна заметка на правило. Поля: `RuleId`, `Title`, `Question`, `Answer` (генерируется из `theory/rules`).
 
@@ -279,6 +283,7 @@ Greek::Verbs::R Rules
 - Дистрактор ≠ верный ответ и ∉ `accept` (для B1 обе формы μιλάει/μιλά верны).
 - Не показывать два одинаковых варианта.
 - Для каждого слота минимум 3 кандидата; если меньше — добивать категорией `person`/`tense`, логировать.
+- `stress` («ударные двойники»): ударение на другом слоге, не дальше 3-го с конца; в повелительном меняется только ед. ч. Двойники генерируются для верной формы (все) и для нескольких содержательных дистракторов (по одному), у каждого в `of` указано, чей он двойник. **Двойник верного ответа не показывается один** (иначе верный угадывается как «один из двух почти одинаковых»): JS либо (≈1/3 показов или если содержательных мало) берёт режим 2×2 — двойник верного + дистрактор X + двойник X, либо только содержательные дистракторы из разных категорий.
 - Распределение категорий по колоде — в отчёт сборки (для отладки качества).
 
 ---
@@ -320,6 +325,8 @@ question: "Какие глаголы на -ζω образуют Απλ. Μέλ�
 **M3 — `GVT Paradigm`, уровни 3 и 3b.**
 
 **M4 — уровень 4 (распознавание) + `GVT Rule`.**
+
+> **Статус:** M0–M2 готовы (уровень 2 не проверен на AnkiDroid — не открывается клавиатура, поэтому в сборку по умолчанию не входит). M3: уровень 3 (лица, MCQ) готов, **3b (ввод) не сделан**. M4 не начат. Сверх плана — примеры из Tatoeba на обороте (§11, задел под уровень 5).
 
 Каждый этап — отдельный `.apkg` в `out/`, повторный импорт поверх предыдущего не теряет прогресс.
 
